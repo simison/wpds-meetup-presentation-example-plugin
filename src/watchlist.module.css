@@ -1,0 +1,7 @@
+.tabs {
+	padding-inline: var(--wpds-dimension-padding-2xl);
+}
+
+.message {
+	padding: var(--wpds-dimension-padding-2xl);
+}

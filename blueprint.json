@@ -1,0 +1,26 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"landingPage": "/wp-admin/admin.php?page=movies",
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"features": {
+		"networking": true
+	},
+	"login": true,
+	"steps": [
+		{
+			"step": "wp-cli",
+			"command": "wp plugin install gutenberg --activate"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp plugin activate movies-demo"
+		},
+		{
+			"step": "wp-cli",
+			"command": "wp movies-demo import"
+		}
+	]
+}

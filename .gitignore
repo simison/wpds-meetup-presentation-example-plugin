@@ -1,0 +1,8 @@
+node_modules/
+vendor/
+build/
+packages/*/build/
+packages/*/build-module/
+routes/*/.content-entry.js
+*.zip
+.DS_Store

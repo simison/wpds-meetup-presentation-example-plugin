@@ -1,0 +1,15 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/wp-env.json",
+	"core": null,
+	"phpVersion": "8.3",
+	"plugins": [],
+	"mappings": {
+		"wp-content/plugins/movies-demo": "."
+	},
+	"config": {
+		"SCRIPT_DEBUG": true
+	},
+	"lifecycleScripts": {
+		"afterStart": "wp-env run cli wp plugin install gutenberg --activate && wp-env run cli wp plugin activate movies-demo && wp-env run cli wp movies-demo import"
+	}
+}

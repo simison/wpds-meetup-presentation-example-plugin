@@ -1,0 +1,21 @@
+{
+	"name": "@movies-demo/init",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Init module for the movies page: menu icons and entity links.",
+	"license": "GPL-2.0-or-later",
+	"type": "module",
+	"module": "build-module/index.mjs",
+	"exports": {
+		".": {
+			"import": "./build-module/index.mjs"
+		}
+	},
+	"wpScriptModuleExports": "./build-module/index.mjs",
+	"sideEffects": false,
+	"dependencies": {
+		"@wordpress/boot": "^0.27.0",
+		"@wordpress/data": "^11.2.0",
+		"@wordpress/icons": "^21.0.0"
+	}
+}

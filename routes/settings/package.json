@@ -1,0 +1,8 @@
+{
+	"name": "@movies-demo/route-settings",
+	"private": true,
+	"route": {
+		"path": "/settings",
+		"page": "movies"
+	}
+}

@@ -1,0 +1,4 @@
+build
+**/build-module
+vendor
+node_modules

@@ -1,0 +1,23 @@
+{
+	"name": "@movies-demo/components",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Shared UI of the Movies Demo: icon, cover and rating.",
+	"license": "GPL-2.0-or-later",
+	"type": "module",
+	"module": "build-module/index.mjs",
+	"exports": {
+		".": {
+			"import": "./build-module/index.mjs"
+		}
+	},
+	"sideEffects": [
+		"**/*.css"
+	],
+	"dependencies": {
+		"@wordpress/i18n": "^7.2.0",
+		"@wordpress/icons": "^21.0.0",
+		"@wordpress/primitives": "^5.2.0",
+		"@wordpress/ui": "^0.27.0"
+	}
+}

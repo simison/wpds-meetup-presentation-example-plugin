@@ -1,0 +1,4 @@
+.content {
+	max-width: 640px;
+	padding: var(--wpds-dimension-padding-2xl);
+}

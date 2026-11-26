@@ -1,0 +1,19 @@
+{
+	"name": "@movies-demo/watchlist-fields",
+	"version": "0.1.0",
+	"private": true,
+	"description": "The JavaScript parts of the movie fields registered in PHP with the Entity Fields API.",
+	"license": "GPL-2.0-or-later",
+	"type": "module",
+	"module": "build-module/index.mjs",
+	"exports": {
+		".": {
+			"import": "./build-module/index.mjs"
+		}
+	},
+	"wpScriptModuleExports": "./build-module/index.mjs",
+	"sideEffects": false,
+	"dependencies": {
+		"@movies-demo/components": "0.1.0"
+	}
+}

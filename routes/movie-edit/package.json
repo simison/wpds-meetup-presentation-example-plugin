@@ -1,0 +1,8 @@
+{
+	"name": "@movies-demo/route-movie-edit",
+	"private": true,
+	"route": {
+		"path": "/movies/$movieId/edit",
+		"page": "movies"
+	}
+}

@@ -1,0 +1,8 @@
+{
+	"name": "@movies-demo/route-watchlist-movie",
+	"private": true,
+	"route": {
+		"path": "/watchlist/$movieId",
+		"page": "movies"
+	}
+}

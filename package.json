@@ -1,0 +1,75 @@
+{
+	"name": "movies-demo",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Demo WordPress plugin: movies I have watched and want to watch, built with WP Build, WP Boot, WP Router, Admin UI, DataViews, DataForm and the Entity Fields API.",
+	"license": "GPL-2.0-or-later",
+	"workspaces": [
+		"packages/*"
+	],
+	"engines": {
+		"node": ">=22.13.0"
+	},
+	"scripts": {
+		"build": "wp-build",
+		"watch": "wp-build --watch",
+		"demo": "npm run build && wp-playground-cli server --mount=.:/wordpress/wp-content/plugins/movies-demo --blueprint=./blueprint.json --port=9400 --login",
+		"env:start": "npm run build && wp-env start",
+		"env:stop": "wp-env stop",
+		"env:destroy": "wp-env destroy",
+		"plugin-zip": "npm run build && zip -r movies-demo.zip movies-demo.php includes build data",
+		"lint": "npm run lint:js && npm run lint:style && npm run lint:php",
+		"lint:js": "eslint .",
+		"lint:style": "stylelint \"**/*.{css,scss}\"",
+		"lint:php": "composer lint",
+		"format": "prettier --write . && composer format",
+		"import": "wp-env run cli wp movies-demo import"
+	},
+	"wpPlugin": {
+		"name": "movies_demo",
+		"scriptGlobal": "moviesDemo",
+		"packageNamespace": "movies-demo",
+		"pages": [
+			{
+				"id": "movies",
+				"capability": "edit_posts",
+				"init": [
+					"@movies-demo/init"
+				]
+			}
+		]
+	},
+	"dependencies": {
+		"@movies-demo/components": "0.1.0",
+		"@wordpress/admin-ui": "^3.2.0",
+		"@wordpress/api-fetch": "^8.2.0",
+		"@wordpress/boot": "^0.27.0",
+		"@wordpress/components": "^45.0.0",
+		"@wordpress/core-data": "^9.2.0",
+		"@wordpress/data": "^11.2.0",
+		"@wordpress/dataviews": "^22.1.0",
+		"@wordpress/element": "^10.2.0",
+		"@wordpress/i18n": "^7.2.0",
+		"@wordpress/icons": "^21.0.0",
+		"@wordpress/notices": "^6.2.0",
+		"@wordpress/primitives": "^5.2.0",
+		"@wordpress/route": "^0.26.0",
+		"@wordpress/ui": "^0.27.0",
+		"@wordpress/url": "^5.2.0"
+	},
+	"devDependencies": {
+		"@wordpress/build": "^0.28.0",
+		"@wordpress/env": "^12.2.0",
+		"@wordpress/eslint-plugin": "^28.2.0",
+		"@wordpress/prettier-config": "^5.2.0",
+		"@wordpress/stylelint-config": "^27.2.0",
+		"@wordpress/theme": "^5.0.0",
+		"@wordpress/theme-build-tools": "^1.1.0",
+		"@wp-playground/cli": "^3.1.66",
+		"eslint": "^10.15.0",
+		"prettier": "npm:wp-prettier@^3.9.6",
+		"stylelint": "^17.16.0",
+		"stylelint-scss": "^7.5.0",
+		"typescript": "^5.9.3"
+	}
+}

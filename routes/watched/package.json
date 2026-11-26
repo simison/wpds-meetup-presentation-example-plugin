@@ -1,0 +1,8 @@
+{
+	"name": "@movies-demo/route-watched",
+	"private": true,
+	"route": {
+		"path": "/watched",
+		"page": "movies"
+	}
+}
