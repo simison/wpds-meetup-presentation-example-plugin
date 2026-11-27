@@ -28,16 +28,16 @@ With Docker, `npm run env:start` does the same in [wp-env](https://www.npmjs.com
 
 ## Scripts
 
-| Script | What it does |
-| --- | --- |
-| `npm run build` | Build with `wp-build`. |
-| `npm run watch` | Rebuild on changes (`wp-build --watch`). |
-| `npm run demo` | Build and start WordPress Playground with the demo data. |
-| `npm run env:start` / `env:stop` / `env:destroy` | Same in wp-env (Docker). |
-| `npm run import` | Re-run the importer in wp-env. |
-| `npm run lint` | ESLint, Stylelint (with WPDS token rules) and PHPCS. |
-| `npm run format` | Prettier (`wp-prettier`) and PHPCBF. |
-| `npm run plugin-zip` | Build an installable zip. |
+| Script                                           | What it does                                             |
+| ------------------------------------------------ | -------------------------------------------------------- |
+| `npm run build`                                  | Build with `wp-build`.                                   |
+| `npm run watch`                                  | Rebuild on changes (`wp-build --watch`).                 |
+| `npm run demo`                                   | Build and start WordPress Playground with the demo data. |
+| `npm run env:start` / `env:stop` / `env:destroy` | Same in wp-env (Docker).                                 |
+| `npm run import`                                 | Re-run the importer in wp-env.                           |
+| `npm run lint`                                   | ESLint, Stylelint (with WPDS token rules) and PHPCS.     |
+| `npm run format`                                 | Prettier (`wp-prettier`) and PHPCBF.                     |
+| `npm run plugin-zip`                             | Build an installable zip.                                |
 
 PHP linting uses Composer: run `composer install` once.
 
@@ -45,15 +45,15 @@ PHP linting uses Composer: run `composer install` once.
 
 The admin page "Movies" (`?page=movies`) is one WP Boot app with these routes:
 
-| Route | Screen |
-| --- | --- |
-| `/` | Redirects to `/watched`. |
-| `/watched` | **Watched movies**: client-side SPA. |
-| `/watched/$movieId` | The same list, with the movie in a read-only editor canvas beside it. |
-| `/watchlist` | **Watchlist**: DataViews page defined in PHP. |
-| `/watchlist/$movieId` | The same list, with the movie in the preview canvas. |
+| Route                   | Screen                                                                                  |
+| ----------------------- | --------------------------------------------------------------------------------------- |
+| `/`                     | Redirects to `/watched`.                                                                |
+| `/watched`              | **Watched movies**: client-side SPA.                                                    |
+| `/watched/$movieId`     | The same list, with the movie in a read-only editor canvas beside it.                   |
+| `/watchlist`            | **Watchlist**: DataViews page defined in PHP.                                           |
+| `/watchlist/$movieId`   | The same list, with the movie in the preview canvas.                                    |
 | `/movies/$movieId/edit` | The block editor, full screen. Clicking a preview canvas, or the Edit action, opens it. |
-| `/settings` | Settings, with DataForm. |
+| `/settings`             | Settings, with DataForm.                                                                |
 
 Each route is a folder in [`routes/`](routes) with a `package.json` (`route.path`, `route.page`), and optional `stage.tsx`, `route.ts` (loader, canvas, title) and styles. WP Build turns them into script modules and registers them on the `movies` page declared in `wpPlugin.pages` in [`package.json`](package.json). The menu items are registered in PHP ([`includes/admin-page.php`](includes/admin-page.php)). Their icons are set by the init module [`packages/init`](packages/init), since PHP can't pass React icons. The same init module tells the boot canvas where movies are edited.
 
@@ -97,15 +97,29 @@ wp movies-demo clear --yes
 
 [`includes/abilities.php`](includes/abilities.php) registers these abilities in the `movies-demo` category, available at `/wp-json/wp-abilities/v1/abilities`:
 
-| Ability | |
-| --- | --- |
-| `movies-demo/list-movies` | List watched movies or the watchlist, filtered by search, genre, my minimum rating or year, and sorted. |
-| `movies-demo/get-movie` | A movie with its IMDb details, my rating and when I rated it. |
-| `movies-demo/add-to-watchlist` | Add a movie, to watched movies when given a rating. |
-| `movies-demo/update-movie` | Rate a movie, move it between lists, or edit it. |
-| `movies-demo/delete-movie` | Trash or delete a movie. |
-| `movies-demo/get-settings` | List the settings and their values. |
-| `movies-demo/update-settings` | Change settings. |
+| Ability                        |                                                                                                         |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `movies-demo/list-movies`      | List watched movies or the watchlist, filtered by search, genre, my minimum rating or year, and sorted. |
+| `movies-demo/get-movie`        | A movie with its IMDb details, my rating and when I rated it.                                           |
+| `movies-demo/add-to-watchlist` | Add a movie, to watched movies when given a rating.                                                     |
+| `movies-demo/update-movie`     | Rate a movie, move it between lists, or edit it.                                                        |
+| `movies-demo/delete-movie`     | Trash or delete a movie.                                                                                |
+| `movies-demo/get-settings`     | List the settings and their values.                                                                     |
+| `movies-demo/update-settings`  | Change settings.                                                                                        |
+
+## Access
+
+Movies follow the capabilities of posts:
+
+| Role                     | Can                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------- |
+| Visitors and subscribers | Nothing: the REST API refuses movies and genres to anyone who can't edit posts. |
+| Contributors             | Use the Movies app, add movies for review (pending) and edit their own drafts.  |
+| Authors                  | Also publish, and edit their own published movies.                              |
+| Editors                  | Also edit anyone's movies and add genres.                                       |
+| Administrators           | Also change settings.                                                           |
+
+The abilities check the same capabilities. Meta is kept to plain text that matches its schema, and title and plot are filtered like post content for anyone without `unfiltered_html`.
 
 ## Requirements
 

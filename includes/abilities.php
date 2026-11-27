@@ -115,7 +115,7 @@ function movies_demo_movie_input_properties() {
 		),
 		'rated_at'  => array(
 			'type'        => 'string',
-			'format'      => 'date',
+			'pattern'     => '^[0-9]{4}-[0-9]{2}-[0-9]{2}$',
 			'description' => __( 'When I rated it (YYYY-MM-DD). Defaults to today when rating.', 'movies-demo' ),
 		),
 		'year'      => array( 'type' => 'integer' ),
@@ -127,6 +127,43 @@ function movies_demo_movie_input_properties() {
 }
 
 /**
+ * Term IDs of genres by name. Only people who can manage genres may add new
+ * ones, as in the REST API; anyone else gets an error for an unknown genre.
+ *
+ * @param string[] $names Genre names.
+ * @return int[]|WP_Error
+ */
+function movies_demo_genre_ids( $names ) {
+	$taxonomy = get_taxonomy( MOVIES_DEMO_TAXONOMY );
+	$ids      = array();
+	foreach ( (array) $names as $name ) {
+		$name = sanitize_text_field( (string) $name );
+		if ( '' === $name ) {
+			continue;
+		}
+		$term = get_term_by( 'name', $name, MOVIES_DEMO_TAXONOMY );
+		if ( $term ) {
+			$ids[] = (int) $term->term_id;
+			continue;
+		}
+		if ( ! current_user_can( $taxonomy->cap->edit_terms ) ) {
+			return new WP_Error(
+				'movies_demo_unknown_genre',
+				/* translators: %s: genre name. */
+				sprintf( __( 'There is no genre called "%s".', 'movies-demo' ), $name ),
+				array( 'status' => 400 )
+			);
+		}
+		$created = wp_insert_term( $name, MOVIES_DEMO_TAXONOMY );
+		if ( is_wp_error( $created ) ) {
+			return $created;
+		}
+		$ids[] = (int) $created['term_id'];
+	}
+	return $ids;
+}
+
+/**
  * Save ability input onto a movie.
  *
  * @param int   $post_id Movie ID, or 0 to create one.
@@ -135,11 +172,23 @@ function movies_demo_movie_input_properties() {
  */
 function movies_demo_save_movie_input( $post_id, $input ) {
 	$postarr = array(
-		'ID'          => $post_id,
-		'post_type'   => MOVIES_DEMO_POST_TYPE,
-		'post_status' => 'publish',
-		'meta_input'  => array(),
+		'ID'         => $post_id,
+		'post_type'  => MOVIES_DEMO_POST_TYPE,
+		'meta_input' => array(),
 	);
+	if ( ! $post_id ) {
+		// Like the editor: people who can't publish submit for review.
+		$post_type              = get_post_type_object( MOVIES_DEMO_POST_TYPE );
+		$postarr['post_status'] = current_user_can( $post_type->cap->publish_posts ) ? 'publish' : 'pending';
+	}
+
+	$genres = null;
+	if ( isset( $input['genres'] ) ) {
+		$genres = movies_demo_genre_ids( $input['genres'] );
+		if ( is_wp_error( $genres ) ) {
+			return $genres;
+		}
+	}
 	if ( isset( $input['title'] ) ) {
 		$postarr['post_title'] = $input['title'];
 	}
@@ -160,8 +209,8 @@ function movies_demo_save_movie_input( $post_id, $input ) {
 	}
 
 	$result = $post_id ? wp_update_post( $postarr, true ) : wp_insert_post( $postarr, true );
-	if ( ! is_wp_error( $result ) && isset( $input['genres'] ) ) {
-		wp_set_object_terms( $result, $input['genres'], MOVIES_DEMO_TAXONOMY );
+	if ( ! is_wp_error( $result ) && null !== $genres ) {
+		wp_set_object_terms( $result, $genres, MOVIES_DEMO_TAXONOMY );
 	}
 	return $result;
 }
@@ -173,7 +222,7 @@ add_action( 'wp_abilities_api_init', 'movies_demo_register_abilities' );
  */
 function movies_demo_register_abilities() {
 	$can_edit_movies = static function () {
-		return current_user_can( 'edit_posts' );
+		return current_user_can( get_post_type_object( MOVIES_DEMO_POST_TYPE )->cap->edit_posts );
 	};
 
 	$can_manage_settings = static function () {
@@ -307,7 +356,10 @@ function movies_demo_register_abilities() {
 				$post = movies_demo_get_movie_post( $input['id'] );
 				return is_wp_error( $post ) ? $post : movies_demo_format_movie( $post );
 			},
-			'permission_callback' => $can_edit_movies,
+			// Drafts, private and trashed movies of others need more than edit_posts.
+			'permission_callback' => static function ( $input ) use ( $can_edit_movies ) {
+				return $can_edit_movies() && current_user_can( 'read_post', (int) ( $input['id'] ?? 0 ) );
+			},
 			'meta'                => array(
 				'show_in_rest' => true,
 				'annotations'  => array(

@@ -82,11 +82,35 @@ function movies_demo_register_settings() {
 		'options',
 		MOVIES_DEMO_SETTINGS_OPTION,
 		array(
-			'type'         => 'object',
-			'default'      => movies_demo_default_settings(),
-			'show_in_rest' => array( 'schema' => movies_demo_settings_schema() ),
+			'type'              => 'object',
+			'default'           => movies_demo_default_settings(),
+			'sanitize_callback' => 'movies_demo_sanitize_settings',
+			'show_in_rest'      => array( 'schema' => movies_demo_settings_schema() ),
 		)
 	);
+}
+
+/**
+ * Keep only known settings with valid values, whichever way they're saved
+ * (REST, abilities or options.php). Invalid values fall back to the
+ * current or default value.
+ *
+ * @param mixed $value Settings to save.
+ * @return array
+ */
+function movies_demo_sanitize_settings( $value ) {
+	$schema   = movies_demo_settings_schema()['properties'];
+	$settings = movies_demo_get_settings();
+	foreach ( (array) $value as $key => $setting ) {
+		if ( ! isset( $schema[ $key ] ) ) {
+			continue;
+		}
+		$setting = rest_sanitize_value_from_schema( $setting, $schema[ $key ], $key );
+		if ( true === rest_validate_value_from_schema( $setting, $schema[ $key ], $key ) ) {
+			$settings[ $key ] = $setting;
+		}
+	}
+	return array_intersect_key( $settings, movies_demo_default_settings() );
 }
 
 add_filter( 'option_' . MOVIES_DEMO_SETTINGS_OPTION, 'movies_demo_fill_settings_defaults' );

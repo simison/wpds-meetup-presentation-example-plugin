@@ -31,11 +31,17 @@ function movies_demo_meta_schema() {
 			'enum'    => MOVIES_DEMO_LISTS,
 			'default' => 'watchlist',
 		),
-		'imdb_id'            => array( 'type' => 'string' ),
+		'imdb_id'            => array(
+			'type'    => 'string',
+			'pattern' => '^(tt[0-9]+)?$',
+		),
 		'original_title'     => array( 'type' => 'string' ),
 		'title_type'         => array( 'type' => 'string' ),
 		'year'               => array( 'type' => 'integer' ),
-		'release_date'       => array( 'type' => 'string' ),
+		'release_date'       => array(
+			'type'    => 'string',
+			'pattern' => '^([0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?)?$',
+		),
 		'runtime'            => array( 'type' => 'integer' ),
 		'certificate'        => array( 'type' => 'string' ),
 		'imdb_rating'        => array( 'type' => 'number' ),
@@ -46,7 +52,10 @@ function movies_demo_meta_schema() {
 			'minimum' => 0,
 			'maximum' => 10,
 		),
-		'rated_at'           => array( 'type' => 'string' ),
+		'rated_at'           => array(
+			'type'    => 'string',
+			'pattern' => '^([0-9]{4}-[0-9]{2}-[0-9]{2})?$',
+		),
 		'watchlist_position' => array( 'type' => 'integer' ),
 		'directors'          => $string_list,
 		'stars'              => $string_list,
@@ -118,7 +127,10 @@ function movies_demo_register_post_type() {
 			'show_ui'           => true,
 			'show_in_rest'      => true,
 			'rest_base'         => 'genres',
-			'hierarchical'      => false,
+			// Hierarchical like categories, so only people who can manage
+			// genres (editors and up) can add them; with flat taxonomies
+			// anyone who can assign terms may create new ones.
+			'hierarchical'      => true,
 			'show_admin_column' => false,
 		)
 	);
@@ -128,13 +140,66 @@ function movies_demo_register_post_type() {
 			MOVIES_DEMO_POST_TYPE,
 			$key,
 			array(
-				'type'         => $schema['type'],
-				'single'       => true,
-				'default'      => $schema['default'] ?? movies_demo_meta_default( $schema['type'] ),
-				'show_in_rest' => array( 'schema' => $schema ),
+				'type'              => $schema['type'],
+				'single'            => true,
+				'default'           => $schema['default'] ?? movies_demo_meta_default( $schema['type'] ),
+				'sanitize_callback' => 'movies_demo_sanitize_meta',
+				'show_in_rest'      => array( 'schema' => $schema ),
 			)
 		);
 	}
+}
+
+/**
+ * Keep meta to plain text and its schema, whoever writes it: the REST API,
+ * the abilities or the importer. React escapes it when it's shown, and this
+ * keeps markup out of it in the first place.
+ *
+ * @param mixed  $value    Meta value.
+ * @param string $meta_key Meta key.
+ * @return mixed
+ */
+function movies_demo_sanitize_meta( $value, $meta_key ) {
+	$schema = movies_demo_meta_schema()[ $meta_key ] ?? null;
+	if ( ! $schema ) {
+		return $value;
+	}
+	if ( 'array' === $schema['type'] ) {
+		return array_values( array_map( 'sanitize_text_field', array_filter( (array) $value, 'is_scalar' ) ) );
+	}
+	if ( 'string' === $schema['type'] ) {
+		$value = sanitize_text_field( is_scalar( $value ) ? (string) $value : '' );
+		$valid = true === rest_validate_value_from_schema( $value, $schema, $meta_key );
+		return $valid ? $value : movies_demo_meta_default( 'string' );
+	}
+	return $value;
+}
+
+add_filter( 'rest_pre_dispatch', 'movies_demo_restrict_rest_access', 10, 3 );
+
+/**
+ * Movies and genres are private (`public` is false), but the REST API
+ * serves published posts and terms of any post type to anyone. Only people
+ * who can use the Movies app (edit_posts) may read them.
+ *
+ * @param mixed           $result  Response to replace the requested one with.
+ * @param WP_REST_Server  $server  Server.
+ * @param WP_REST_Request $request Request.
+ * @return mixed
+ */
+function movies_demo_restrict_rest_access( $result, $server, $request ) {
+	if ( null !== $result || ! preg_match( '#^/wp/v2/(movies|genres)(/|$)#', $request->get_route() ) ) {
+		return $result;
+	}
+	$post_type = get_post_type_object( MOVIES_DEMO_POST_TYPE );
+	if ( ! $post_type || ! current_user_can( $post_type->cap->edit_posts ) ) {
+		return new WP_Error(
+			'rest_forbidden',
+			__( 'Sorry, you are not allowed to view movies.', 'movies-demo' ),
+			array( 'status' => rest_authorization_required_code() )
+		);
+	}
+	return $result;
 }
 
 add_filter( 'rest_' . MOVIES_DEMO_POST_TYPE . '_collection_params', 'movies_demo_collection_params' );

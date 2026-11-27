@@ -62,7 +62,7 @@ function movies_demo_meta_elements( $key, $labels = array() ) {
 			$wpdb->prepare(
 				"SELECT DISTINCT pm.meta_value FROM {$wpdb->postmeta} pm
 				INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
-				WHERE p.post_type = %s AND pm.meta_key = %s AND pm.meta_value != ''
+				WHERE p.post_type = %s AND p.post_status = 'publish' AND pm.meta_key = %s AND pm.meta_value != ''
 				ORDER BY pm.meta_value",
 				MOVIES_DEMO_POST_TYPE,
 				$key
