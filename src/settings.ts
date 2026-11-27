@@ -56,6 +56,9 @@ export function useMoviesSettings() {
 			editEntityRecord( 'root', 'site', undefined, {
 				[ OPTION ]: { ...settings, ...edits },
 			} ),
-		save: () => saveEditedEntityRecord( 'root', 'site', undefined ),
+		save: () =>
+			saveEditedEntityRecord( 'root', 'site', undefined, {
+				throwOnError: true,
+			} ),
 	};
 }
