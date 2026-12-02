@@ -216,9 +216,7 @@ function movies_demo_view_config( $data ) {
 	$settings = movies_demo_get_settings();
 
 	$default_layouts = array(
-		'grid'  => array(
-			'layout' => array( 'badgeFields' => array( 'meta.imdb_rating' ) ),
-		),
+		'grid'  => array(),
 		'table' => array(),
 	);
 
