@@ -87,8 +87,27 @@ add_action( 'wp_entity_fields_api_init', 'movies_demo_register_entity_fields' );
  * Register the fields of the `movie` post type.
  */
 function movies_demo_register_entity_fields() {
-	// Replace the fields core derives from the post type supports with ours.
-	wp_unregister_entity_fields( 'postType', MOVIES_DEMO_POST_TYPE );
+	// Replace the fields core derives from the post type supports with ours,
+	// except the featured image: core's field, with its media picker, edits
+	// the poster in the editor's sidebar.
+	$core_fields = wp_list_pluck( wp_get_registered_entity_fields( 'postType', MOVIES_DEMO_POST_TYPE ), 'id' );
+	wp_unregister_entity_fields(
+		'postType',
+		MOVIES_DEMO_POST_TYPE,
+		array_values( array_diff( $core_fields, array( 'featured_media' ) ) )
+	);
+	wp_update_entity_fields(
+		'movies-demo',
+		'postType',
+		MOVIES_DEMO_POST_TYPE,
+		array(
+			array(
+				'id'          => 'featured_media',
+				'label'       => __( 'Poster', 'movies-demo' ),
+				'placeholder' => __( 'Set poster', 'movies-demo' ),
+			),
+		)
+	);
 
 	$genres         = get_terms(
 		array(
@@ -348,6 +367,14 @@ function movies_demo_view_config( $data ) {
 	$form = array(
 		'layout' => array( 'type' => 'panel' ),
 		'fields' => array(
+			// Core's field, shown as core's post form does.
+			array(
+				'id'     => 'featured_media',
+				'layout' => array(
+					'type'          => 'regular',
+					'labelPosition' => 'none',
+				),
+			),
 			array(
 				'id'     => 'excerpt.raw',
 				'layout' => array(
