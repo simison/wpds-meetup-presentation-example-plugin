@@ -5,7 +5,7 @@ A demo WordPress plugin for the WordPress Design System meetup: the movies I've 
 - **[WP Build](https://www.npmjs.com/package/@wordpress/build)** (`@wordpress/build`): builds the plugin, generates its PHP registration, pages and routes.
 - **WP Boot** (`@wordpress/boot`) and **WP Router** (`@wordpress/route`): a full-screen admin app with a sidebar, file-based routes, a preview canvas and the block editor.
 - **Admin UI** (`@wordpress/admin-ui`): the `Page` canvas of every screen, with the plugin icon.
-- **DataViews** and **DataForm** (`@wordpress/dataviews`): the lists, the settings form and the "Mark as watched" form.
+- **DataViews** and **DataForm** (`@wordpress/dataviews`): the lists, the settings form, the "Mark as watched" form and the movie info in the block editor's sidebar.
 - **`@wordpress/ui`** components and **WPDS design tokens** (`--wpds-*`) for everything else.
 - **Entity Fields API** (WordPress 7.2, in Gutenberg 24.5) and **view config API** (WordPress 7.1): a DataViews page declared in PHP.
 - **Abilities API**: AI agents can read, add, edit and delete movies, and read and change settings.
@@ -45,15 +45,15 @@ PHP linting uses Composer: run `composer install` once.
 
 The admin page "Movies" (`?page=movies`) is one WP Boot app with these routes:
 
-| Route                   | Screen                                                                                  |
-| ----------------------- | --------------------------------------------------------------------------------------- |
-| `/`                     | Redirects to `/watched`.                                                                |
-| `/watched`              | **Watched movies**: client-side SPA.                                                    |
-| `/watched/$movieId`     | The same list, with the movie in a read-only editor canvas beside it.                   |
-| `/watchlist`            | **Watchlist**: DataViews page defined in PHP.                                           |
-| `/watchlist/$movieId`   | The same list, with the movie in the preview canvas.                                    |
-| `/movies/$movieId/edit` | The block editor, full screen. Clicking a preview canvas, or the Edit action, opens it. |
-| `/settings`             | Settings, with DataForm.                                                                |
+| Route                   | Screen                                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------------- |
+| `/`                     | Redirects to `/watched`.                                                                 |
+| `/watched`              | **Watched movies**: client-side SPA.                                                     |
+| `/watched/$movieId`     | The same list in the list layout, with the movie in a read-only editor canvas beside it. |
+| `/watchlist`            | **Watchlist**: DataViews page defined in PHP.                                            |
+| `/watchlist/$movieId`   | The same list in the list layout, with the movie in the preview canvas.                  |
+| `/movies/$movieId/edit` | The block editor, full screen. Clicking a preview canvas, or the Edit action, opens it.  |
+| `/settings`             | Settings, with DataForm.                                                                 |
 
 Each route is a folder in [`routes/`](routes) with a `package.json` (`route.path`, `route.page`), and optional `stage.tsx`, `route.ts` (loader, canvas, title) and styles. WP Build turns them into script modules and registers them on the `movies` page declared in `wpPlugin.pages` in [`package.json`](package.json). The menu items are registered in PHP ([`includes/admin-page.php`](includes/admin-page.php)). Their icons are set by the init module [`packages/init`](packages/init), since PHP can't pass React icons. The same init module tells the boot canvas where movies are edited.
 
@@ -73,6 +73,7 @@ Both lists show movies in a grid by default, with a table layout too, and both c
 - Fields are registered with `wp_register_entity_fields()` on `wp_entity_fields_api_init` and served by `/wp/v2/entity-fields`. They're plain data. Their ids are REST paths (`meta.year`, `title.raw`) that DataViews reads without JavaScript. Elements such as the genre list come from the database.
 - What PHP can't declare (the cover's `render`, genre names, rating badges) comes from the script module [`packages/watchlist-fields`](packages/watchlist-fields), registered with the fields. The page imports the modules listed by `/wp/v2/entity-fields` and merges them in, the same way the editor does ([`src/entity-view.ts`](src/entity-view.ts)).
 - The default view, layouts and tabs ("Movies", "Series", "Highly rated", "Short watch") come from the `get_entity_view_config_posttype_movie` filter, served by `/wp/v2/view-config`. The default view follows the plugin settings.
+- The same filter declares the `form` the block editor's sidebar renders with DataForm in the panel layout: list, my rating and when (for watched movies), plot, type, year, runtime, certificate, ratings and directors. The editor reads the fields from `/wp/v2/entity-fields` too, so the sidebar edits the same fields the Watchlist shows.
 - Each page is queried from the REST API. Filters are sent as JSON in a `filters` parameter and translated to `WP_Query` in [`includes/view-filters.php`](includes/view-filters.php).
 
 ## Data

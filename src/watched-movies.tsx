@@ -11,6 +11,7 @@ import { DEFAULT_LAYOUTS, POST_TYPE, type Movie } from './constants';
 import { useMoviesSettings } from './settings';
 import { useWatchedFields } from './watched-fields';
 import { useMovieActions } from './movie-actions';
+import { getListProps } from './preview-list';
 
 const BASE_PATH = '/watched';
 
@@ -92,17 +93,18 @@ export function WatchedMovies() {
 			<DataViews< Movie >
 				data={ data }
 				fields={ fields }
-				view={ view }
-				onChangeView={ setView }
 				actions={ actions }
 				isLoading={ isResolving && ! movies?.length }
 				paginationInfo={ paginationInfo }
-				defaultLayouts={ DEFAULT_LAYOUTS }
 				getItemId={ ( item ) => String( item.id ) }
-				isItemClickable={ () => true }
-				onClickItem={ ( item ) =>
-					navigate( { to: `${ BASE_PATH }/${ item.id }` } )
-				}
+				{ ...getListProps( {
+					view,
+					setView,
+					defaultLayouts: DEFAULT_LAYOUTS,
+					movieId,
+					openMovie: ( id ) =>
+						navigate( { to: `${ BASE_PATH }/${ id }` } ),
+				} ) }
 			/>
 		</Page>
 	);

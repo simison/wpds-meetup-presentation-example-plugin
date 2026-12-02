@@ -10,6 +10,7 @@ import { movieIcon } from '@movies-demo/components';
 import { POST_TYPE, type Movie } from './constants';
 import { loadEntityView, type EntityView } from './entity-view';
 import { useMovieActions } from './movie-actions';
+import { getListProps } from './preview-list';
 import styles from './watchlist.module.css';
 
 const BASE_PATH = '/watchlist';
@@ -101,20 +102,21 @@ function WatchlistViews( { entityView }: { entityView: EntityView< Movie > } ) {
 			<DataViews< Movie >
 				data={ records ?? [] }
 				fields={ entityView.fields }
-				view={ view }
-				onChangeView={ setView }
 				actions={ actions }
 				isLoading={ isResolving }
 				paginationInfo={ {
 					totalItems: totalItems ?? 0,
 					totalPages: totalPages ?? 0,
 				} }
-				defaultLayouts={ entityView.viewConfig.default_layouts }
 				getItemId={ ( item ) => String( item.id ) }
-				isItemClickable={ () => true }
-				onClickItem={ ( item ) =>
-					navigate( { to: `${ BASE_PATH }/${ item.id }` } )
-				}
+				{ ...getListProps( {
+					view,
+					setView,
+					defaultLayouts: entityView.viewConfig.default_layouts,
+					movieId,
+					openMovie: ( id ) =>
+						navigate( { to: `${ BASE_PATH }/${ id }` } ),
+				} ) }
 			/>
 		</>
 	);

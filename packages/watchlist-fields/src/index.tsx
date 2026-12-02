@@ -17,6 +17,9 @@ const unlessZero = ( key: string ) => ( {
 	getValue: ( { item }: { item: any } ) => item.meta?.[ key ] || undefined,
 } );
 
+// Only watched movies have a rating.
+const isWatched = ( item: any ) => item.meta?.list === 'watched';
+
 /**
  * The parts of the movie fields PHP can't declare (functions and
  * components), keyed by field id. Registered in PHP along with the fields
@@ -40,6 +43,30 @@ const fields = {
 		render: ( { item }: { item: any } ) => (
 			<RatingBadge rating={ item.meta?.imdb_rating } />
 		),
+	},
+
+	// Edited in the block editor's sidebar, where DataForm shows these.
+	// The editor's edited record has the raw excerpt as a plain string; REST
+	// records have `{ raw, rendered }`.
+	'excerpt.raw': {
+		getValue: ( { item }: { item: any } ) =>
+			typeof item.excerpt === 'string'
+				? item.excerpt
+				: ( item.excerpt?.raw ?? '' ),
+		setValue: ( { value }: { value: string } ) => ( { excerpt: value } ),
+		Edit: { control: 'textarea', rows: 6 },
+	},
+	'meta.my_rating': {
+		...unlessZero( 'my_rating' ),
+		render: ( { item }: { item: any } ) => (
+			<RatingBadge rating={ item.meta?.my_rating } />
+		),
+		isVisible: isWatched,
+	},
+	'meta.rated_at': {
+		getValue: ( { item }: { item: any } ) =>
+			item.meta?.rated_at || undefined,
+		isVisible: isWatched,
 	},
 };
 

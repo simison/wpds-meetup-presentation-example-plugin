@@ -199,6 +199,50 @@ function movies_demo_register_entity_fields() {
 				'label'    => __( 'Watchlist order', 'movies-demo' ),
 				'filterBy' => false,
 			),
+			// Edited in the block editor's sidebar (see the `form` of the
+			// view config below). Every watchlist movie is in the same list
+			// and unrated, so the Watchlist page doesn't sort or filter by them.
+			array(
+				'id'            => 'meta.list',
+				'type'          => 'text',
+				'label'         => __( 'List', 'movies-demo' ),
+				'elements'      => array(
+					array(
+						'value' => 'watched',
+						'label' => __( 'Watched', 'movies-demo' ),
+					),
+					array(
+						'value' => 'watchlist',
+						'label' => __( 'Watchlist', 'movies-demo' ),
+					),
+				),
+				'enableSorting' => false,
+				'filterBy'      => false,
+			),
+			array(
+				// `render` and `isVisible` come from the script module.
+				'id'            => 'meta.my_rating',
+				'type'          => 'integer',
+				'label'         => __( 'My rating', 'movies-demo' ),
+				'elements'      => array_map(
+					static function ( $rating ) {
+						return array(
+							'value' => $rating,
+							'label' => (string) $rating,
+						);
+					},
+					range( 10, 1 )
+				),
+				'enableSorting' => false,
+				'filterBy'      => false,
+			),
+			array(
+				'id'            => 'meta.rated_at',
+				'type'          => 'date',
+				'label'         => __( 'Rated on', 'movies-demo' ),
+				'enableSorting' => false,
+				'filterBy'      => false,
+			),
 		),
 		MOVIES_DEMO_FIELDS_MODULE
 	);
@@ -298,10 +342,40 @@ function movies_demo_view_config( $data ) {
 		),
 	);
 
+	// The block editor's sidebar renders this form with DataForm, from the
+	// same fields. Core's default form lists post fields (status, date,
+	// slug…) that movies don't register; this replaces it with movie info.
+	$form = array(
+		'layout' => array( 'type' => 'panel' ),
+		'fields' => array(
+			array(
+				'id'     => 'excerpt.raw',
+				'layout' => array(
+					'type'                   => 'panel',
+					'labelPosition'          => 'top',
+					'showPlaceholderIfEmpty' => true,
+				),
+			),
+			'meta.list',
+			'meta.my_rating',
+			'meta.rated_at',
+			'meta.title_type',
+			'meta.year',
+			'meta.runtime',
+			'meta.certificate',
+			'meta.imdb_rating',
+			'meta.metascore',
+			'meta.directors',
+			// Added by the editor.
+			'revisions',
+		),
+	);
+
 	$data->set(
 		array(
 			'default_view'    => $default_view,
 			'default_layouts' => $default_layouts,
+			'form'            => $form,
 		),
 		1
 	);
