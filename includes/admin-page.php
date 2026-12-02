@@ -13,13 +13,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The plugin icon as an SVG string. The same shape is used in JS
- * (packages/icon) for the WP Boot sidebar and Admin UI page headers.
+ * The plugin icon as an SVG string: an outlined film strip matching the
+ * @wordpress/icons outline style. The same shape is used in JS
+ * (packages/components/src/icon.tsx) for the WP Boot sidebar and Admin UI page
+ * headers. Drawn as filled outlines rather than strokes because wp-admin's
+ * svg-painter recolors menu icons by rewriting `fill` only.
  *
  * @return string
  */
 function movies_demo_icon_svg() {
-	return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="black" d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm1 2v2h2V6H5Zm12 0v2h2V6h-2ZM5 10v4h2v-4H5Zm12 0v4h2v-4h-2ZM5 16v2h2v-2H5Zm12 0v2h2v-2h-2ZM9 6v12h6V6H9Z"/></svg>';
+	return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="black" fill-rule="evenodd" d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM6 5.5a.5.5 0 0 0-.5.5v1.75h2v-2.25H6ZM9 5.5v13h6v-13H9ZM16.5 5.5v2.25h2V6a.5.5 0 0 0-.5-.5h-1.5ZM5.5 9.25v2h2v-2h-2ZM16.5 9.25v2h2v-2h-2ZM5.5 12.75v2h2v-2h-2ZM16.5 12.75v2h2v-2h-2ZM5.5 16.25V18a.5.5 0 0 0 .5.5h1.5v-2.25h-2ZM16.5 16.25v2.25H18a.5.5 0 0 0 .5-.5v-1.75h-2Z"/></svg>';
 }
 
 add_action( 'admin_menu', 'movies_demo_admin_menu' );
