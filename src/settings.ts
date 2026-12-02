@@ -1,4 +1,9 @@
-import { useSelect, useDispatch, resolveSelect } from '@wordpress/data';
+import {
+	useSelect,
+	useDispatch,
+	useRegistry,
+	resolveSelect,
+} from '@wordpress/data';
 import { store as coreStore } from '@wordpress/core-data';
 
 export type MoviesSettings = {
@@ -47,6 +52,7 @@ export function useMoviesSettings() {
 	const { editEntityRecord, saveEditedEntityRecord } = useDispatch(
 		coreStore
 	) as any;
+	const registry = useRegistry();
 
 	return {
 		settings,
@@ -60,5 +66,18 @@ export function useMoviesSettings() {
 			saveEditedEntityRecord( 'root', 'site', undefined, {
 				throwOnError: true,
 			} ),
+		// Editing back to the saved value removes the edit.
+		discard: () => {
+			const saved = registry
+				.select( coreStore )
+				.getEntityRecord( 'root', 'site' ) as Record< string, unknown >;
+			editEntityRecord(
+				'root',
+				'site',
+				undefined,
+				{ [ OPTION ]: saved?.[ OPTION ] },
+				{ undoIgnore: true }
+			);
+		},
 	};
 }

@@ -6,9 +6,18 @@ import { __ } from '@wordpress/i18n';
 import { Page } from '@wordpress/admin-ui';
 import { DataForm, useFormValidity } from '@wordpress/dataviews';
 import type { Field, Form } from '@wordpress/dataviews';
-import { Button, Card, Icon, Notice, Stack, Text } from '@wordpress/ui';
+import {
+	AlertDialog,
+	Button,
+	Card,
+	Icon,
+	Notice,
+	Stack,
+	Text,
+} from '@wordpress/ui';
 import { movieIcon } from '@movies-demo/components';
 import { LAYOUTS } from '../../src/constants';
+import { useNavigationBlocker } from '../../src/navigation-blocker';
 import { useMoviesSettings, type MoviesSettings } from '../../src/settings';
 import styles from './style.module.css';
 
@@ -16,7 +25,8 @@ import styles from './style.module.css';
  * Follows the Settings Page pattern of the WordPress Design System
  * (Gutenberg storybook, Design System / Patterns / Settings Page): related
  * fields grouped in cards, and the manual save model, with one "Save
- * changes" in the page header that submits the form.
+ * changes" in the page header that submits the form. Leaving with unsaved
+ * edits asks first.
  */
 
 const RATINGS = Array.from( { length: 10 }, ( _, i ) => ( {
@@ -133,32 +143,88 @@ function SettingsForm( {
 }
 
 /**
- * Shows the browser's own warning when leaving the page with unsaved edits.
+ * Asks before leaving with unsaved edits (Design System / Patterns / Save and
+ * submit / Unsaved changes on exit). Navigating inside the app is held and
+ * asks "Discard unsaved changes?". Keep editing is the safe default, and
+ * discarding can't be undone, so it uses the irreversible intent. Navigating
+ * during a save waits for it, then asks only if something is still unsaved.
+ * Leaving the app shows the browser's own warning.
  *
- * @param isDirty Whether there are unsaved edits.
+ * @param props
+ * @param props.isDirty   Whether there are unsaved edits.
+ * @param props.isSaving  Whether a save is in progress.
+ * @param props.onDiscard Drops the unsaved edits.
  */
-function useWarnBeforeUnload( isDirty: boolean ) {
+function UnsavedChangesGuard( {
+	isDirty,
+	isSaving,
+	onDiscard,
+}: {
+	isDirty: boolean;
+	isSaving: boolean;
+	onDiscard: () => void;
+} ) {
+	const blocker = useNavigationBlocker( isDirty || isSaving );
+	const isBlocked = blocker.status === 'blocked';
+	const isOpen = isBlocked && isDirty && ! isSaving;
+	// Confirming also closes the dialog, which must not count as keeping.
+	const isDiscardingRef = useRef( false );
+
+	// A save that went through leaves nothing to lose.
 	useEffect( () => {
-		if ( ! isDirty ) {
-			return;
+		if ( blocker.status === 'blocked' && ! isDirty && ! isSaving ) {
+			blocker.proceed();
 		}
-		const warn = ( event: BeforeUnloadEvent ) => {
-			event.preventDefault();
-		};
-		window.addEventListener( 'beforeunload', warn );
-		return () => window.removeEventListener( 'beforeunload', warn );
-	}, [ isDirty ] );
+	}, [ blocker, isDirty, isSaving ] );
+
+	useEffect( () => {
+		if ( isOpen ) {
+			isDiscardingRef.current = false;
+		}
+	}, [ isOpen ] );
+
+	return (
+		<AlertDialog.Root
+			open={ isOpen }
+			onOpenChange={ ( nextOpen ) => {
+				if (
+					! nextOpen &&
+					! isDiscardingRef.current &&
+					blocker.status === 'blocked'
+				) {
+					blocker.reset();
+				}
+			} }
+			onConfirm={ () => {
+				isDiscardingRef.current = true;
+				if ( blocker.status === 'blocked' ) {
+					onDiscard();
+					blocker.proceed();
+				}
+			} }
+		>
+			<AlertDialog.Popup
+				intent="irreversible"
+				title={ __( 'Discard unsaved changes?', 'movies-demo' ) }
+				description={ __(
+					'If you leave, your changes will be lost.',
+					'movies-demo'
+				) }
+				confirmButtonText={ __( 'Discard changes', 'movies-demo' ) }
+				cancelButtonText={ __( 'Keep editing', 'movies-demo' ) }
+			/>
+		</AlertDialog.Root>
+	);
 }
 
 function Settings() {
-	const { settings, hasEdits, isSaving, edit, save } = useMoviesSettings();
+	const { settings, hasEdits, isSaving, edit, save, discard } =
+		useMoviesSettings();
 	const { createSuccessNotice } = useDispatch( noticesStore );
 	const [ hasFailed, setHasFailed ] = useState( false );
 	const formId = useId();
 	const formRef = useRef< HTMLFormElement >( null );
 	const saveButtonRef = useRef< HTMLButtonElement >( null );
-
-	useWarnBeforeUnload( hasEdits );
 
 	// Once the draft matches what's saved, there's nothing left to retry.
 	if ( hasFailed && ! hasEdits ) {
@@ -280,6 +346,11 @@ function Settings() {
 					</SettingsCard>
 				</Stack>
 			</form>
+			<UnsavedChangesGuard
+				isDirty={ hasEdits }
+				isSaving={ isSaving }
+				onDiscard={ discard }
+			/>
 		</Page>
 	);
 }
