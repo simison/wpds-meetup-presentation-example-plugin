@@ -5,12 +5,13 @@ import { useNavigate, useParams } from '@wordpress/route';
 import { Page } from '@wordpress/admin-ui';
 import { DataViews } from '@wordpress/dataviews';
 import type { View } from '@wordpress/dataviews';
-import { Icon, Notice, Spinner, Tabs } from '@wordpress/ui';
+import { Icon, Notice, Tabs } from '@wordpress/ui';
 import { movieIcon } from '@movies-demo/components';
 import { POST_TYPE, type Movie } from './constants';
 import { loadEntityView, type EntityView } from './entity-view';
 import { useMovieActions } from './movie-actions';
 import { getListProps } from './preview-list';
+import { LoadingBar } from './loading-bar';
 import styles from './watchlist.module.css';
 
 const BASE_PATH = '/watchlist';
@@ -104,6 +105,7 @@ function WatchlistViews( { entityView }: { entityView: EntityView< Movie > } ) {
 				fields={ entityView.fields }
 				actions={ actions }
 				isLoading={ isResolving }
+				empty={ isResolving ? <LoadingBar /> : undefined }
 				paginationInfo={ {
 					totalItems: totalItems ?? 0,
 					totalPages: totalPages ?? 0,
@@ -159,7 +161,7 @@ export function Watchlist() {
 	} else if ( ! entityView ) {
 		content = (
 			<div className={ styles.message }>
-				<Spinner />
+				<LoadingBar />
 			</div>
 		);
 	} else {

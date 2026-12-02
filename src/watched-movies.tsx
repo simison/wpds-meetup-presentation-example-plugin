@@ -12,6 +12,7 @@ import { useMoviesSettings } from './settings';
 import { useWatchedFields } from './watched-fields';
 import { useMovieActions } from './movie-actions';
 import { getListProps } from './preview-list';
+import { LoadingBar } from './loading-bar';
 
 const BASE_PATH = '/watched';
 
@@ -46,6 +47,7 @@ export function WatchedMovies() {
 		name: string;
 	} >( 'taxonomy', 'genre', { per_page: -1, _fields: 'id,name' } );
 
+	const isLoading = isResolving && ! movies?.length;
 	const fields = useWatchedFields( movies ?? [], genres ?? [] );
 	const actions = useMovieActions( BASE_PATH, movieId );
 
@@ -94,7 +96,8 @@ export function WatchedMovies() {
 				data={ data }
 				fields={ fields }
 				actions={ actions }
-				isLoading={ isResolving && ! movies?.length }
+				isLoading={ isLoading }
+				empty={ isLoading ? <LoadingBar /> : undefined }
 				paginationInfo={ paginationInfo }
 				getItemId={ ( item ) => String( item.id ) }
 				{ ...getListProps( {

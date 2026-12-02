@@ -1,0 +1,18 @@
+/*
+ * Centered on the page (the Admin UI `Page` is positioned), not on the list
+ * area under the header and toolbar, so the bar stays put while the
+ * Watchlist goes from loading its fields to loading its movies.
+ */
+.overlay {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding-inline: var(--wpds-dimension-padding-2xl);
+	pointer-events: none;
+}
+
+.bar {
+	width: min(240px, 100%);
+}
