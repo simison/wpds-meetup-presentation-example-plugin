@@ -68,7 +68,6 @@ export function WatchedMovies() {
 						},
 					]
 				: [],
-		layout: { badgeFields: [ 'my_rating' ] },
 	} ) );
 
 	const { data, paginationInfo } = useMemo(
@@ -98,10 +97,7 @@ export function WatchedMovies() {
 				actions={ actions }
 				isLoading={ isResolving && ! movies?.length }
 				paginationInfo={ paginationInfo }
-				defaultLayouts={ {
-					...DEFAULT_LAYOUTS,
-					grid: { layout: { badgeFields: [ 'my_rating' ] } },
-				} }
+				defaultLayouts={ DEFAULT_LAYOUTS }
 				getItemId={ ( item ) => String( item.id ) }
 				isItemClickable={ () => true }
 				onClickItem={ ( item ) =>
